@@ -6,13 +6,13 @@ from collections import defaultdict
 from google import genai
 from google.genai import types
 from dotenv import load_dotenv
-from app.schemas import AnswerContent
+from schemas import AnswerContent
 
 load_dotenv()
 
 # Read model configurations from .env with fallback defaults
-EMBEDDING_MODEL = os.getenv("GEMINI_EMBEDDING_MODEL", "gemini-embedding-2")
-CHAT_MODEL = os.getenv("GEMINI_CHAT_MODEL", "gemini-3.8-flash")
+EMBEDDING_MODEL = os.getenv("GEMINI_EMBEDDING_MODEL")
+CHAT_MODEL = os.getenv("GEMINI_CHAT_MODEL")
 
 # Initialize GenAI Client using google-genai SDK
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))

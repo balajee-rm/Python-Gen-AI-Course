@@ -1,6 +1,6 @@
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, status
-from app.schemas import QueryRequest, QueryResponse
-from app.rag_service import ingest_pdf_bytes, query_rag_engine
+from schemas import QueryRequest, QueryResponse
+from RagService import ingest_pdf_bytes, query_rag_engine
 
 app = FastAPI(
     title="University RAG Platform Backend",
