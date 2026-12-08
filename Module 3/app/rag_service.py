@@ -107,7 +107,11 @@ def query_rag_engine(question: str, course_code: str = None, co_number: str = No
 
     if not retrieved_docs:
         return {
-            "answer": "No relevant course material found for your question.",
+            "answer": AnswerContent(
+                response="No relevant course material found for your question.",
+                keyPoints=[],
+                citations=[]
+            ).model_dump(),
             "matchedCourses": [],
             "retrievedChunksCount": 0
         }
