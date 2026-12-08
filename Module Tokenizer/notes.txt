@@ -1,1 +1,3 @@
 pip install tokenizers sentencepiece
+
+pip install torch sentence-transformers faiss-cpu numpy
