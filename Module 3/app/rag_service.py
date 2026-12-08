@@ -4,7 +4,9 @@ import chromadb
 from pypdf import PdfReader
 from collections import defaultdict
 from google import genai
+from google.genai import types
 from dotenv import load_dotenv
+from app.schemas import AnswerContent
 
 load_dotenv()
 
@@ -135,7 +137,16 @@ def query_rag_engine(question: str, course_code: str = None, co_number: str = No
     system_prompt = f"""
     You are an AI University Assistant. 
     Answer the student's question strictly using the retrieved course material below.
-    Explicitly cite the Course Code and CO/Module in your response.
+    Do not use knowledge outside the retrieved material. If the material does not
+    contain enough information, say so in the response.
+
+    Return one JSON object with exactly these fields:
+    - "response": a clear answer as a string
+    - "keyPoints": an array of concise strings summarizing the answer
+    - "citations": an array of objects, each containing "courseCode", "coNumber",
+      and "sourceFile" for the material used
+    Include citations only for sources present in the context. Return valid JSON
+    only, without markdown fences or text outside the JSON object.
 
     Context Material:
     {context_builder}
@@ -145,11 +156,20 @@ def query_rag_engine(question: str, course_code: str = None, co_number: str = No
 
     response = client.models.generate_content(
         model=CHAT_MODEL,
-        contents=system_prompt
+        contents=system_prompt,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=AnswerContent
+        )
     )
 
+    if not response.text:
+        raise ValueError("Gemini returned an empty response.")
+
+    answer = AnswerContent.model_validate_json(response.text).model_dump()
+
     return {
-        "answer": response.text,
+        "answer": answer,
         "matchedCourses": matched_courses,
         "retrievedChunksCount": len(retrieved_docs)
     }
